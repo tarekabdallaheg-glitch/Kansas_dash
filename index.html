@@ -6662,5 +6662,37 @@ window.__kansasCloudReady = true;
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function (e) { console.warn('sw', e); }); }
 </script>
+<script>
+/* ربط قنوات البيع بالسحابة: إضافة فقط، لا تغيّر أي دالة أو مفتاح موجود.
+   البيانات تُنسخ داخل S.channels فتسافر مع نفس مستند السحابة ونفس حماية التعارض. */
+(function () {
+  var CK = 'kansas_channels_v1';
+  function lastAt(o) { try { var l = (o && o.log) || []; return l.length ? String(l[l.length - 1].at || '') : ''; } catch (e) { return ''; } }
+  function hasDays(o) { try { return !!o && o.years && Object.keys(o.years).length > 0; } catch (e) { return false; } }
+  function readLocal() { try { var r = localStorage.getItem(CK); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+  function same(a, b) { try { return JSON.stringify(a) === JSON.stringify(b); } catch (e) { return false; } }
+  function reconcile() {
+    try {
+      if (typeof S === 'undefined' || !S || typeof S !== 'object') return;
+      var loc = readLocal(), cl = S.channels;
+      if (cl && hasDays(cl) && (!loc || !hasDays(loc) || (!same(loc, cl) && lastAt(cl) > lastAt(loc)))) {
+        localStorage.setItem(CK, JSON.stringify(cl));
+        window.dispatchEvent(new CustomEvent('kansas-channels-refresh'));
+        return;
+      }
+      if (loc && hasDays(loc) && !same(loc, cl) && (!cl || lastAt(loc) >= lastAt(cl)) && !cloudReadOnly()) {
+        S.channels = loc;
+        saveDB();
+      }
+    } catch (e) { console.warn('channels-sync', e); }
+  }
+  window.addEventListener('kansas-channels-changed', function () { setTimeout(reconcile, 0); });
+  window.addEventListener('kansas-channels-refresh', function () { try { if (window.KansasSalesChannels && document.getElementById('channels-root') && activeTab === 'channels') window.KansasSalesChannels.open(document.getElementById('channels-root')); } catch (e) {} });
+  var oR = window.kansasOnRemote;
+  if (typeof oR === 'function') window.kansasOnRemote = function () { var r = oR.apply(this, arguments); setTimeout(reconcile, 0); return r; };
+  var oC = window.kansasCloudChanged;
+  if (typeof oC === 'function') window.kansasCloudChanged = function () { var r = oC.apply(this, arguments); setTimeout(reconcile, 1500); return r; };
+})();
+</script>
 </body>
 </html>
