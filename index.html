@@ -6671,6 +6671,37 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
   function hasDays(o) { try { return !!o && o.years && Object.keys(o.years).length > 0; } catch (e) { return false; } }
   function readLocal() { try { var r = localStorage.getItem(CK); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
   function same(a, b) { try { return JSON.stringify(a) === JSON.stringify(b); } catch (e) { return false; } }
+  /* حماية: ممنوع الرفع لو بيانات الجهاز فاضية أو الجهاز لسه متحملش من السحابة */
+  function safeToSave() {
+    try {
+      if (typeof DB_STATUS !== 'undefined' && DB_STATUS !== 'ok') return false;
+      if (!S || !Array.isArray(S.products) || !S.products.length) return false;
+      if (typeof hasLocalData === 'function' && !hasLocalData()) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  function isBlankDoc(json) {
+    try {
+      var d = JSON.parse(json);
+      return !(d && Array.isArray(d.products) && d.products.length) && !(d && d.sales && Object.keys(d.sales).length);
+    } catch (e) { return false; }
+  }
+  /* حماية أخيرة: أي رفع للسحابة بيانات الفرع فيه فاضية (من أي مصدر) يتمنع */
+  var guardTries = 0;
+  function installPushGuard() {
+    try {
+      var kc = window.kansasCloud;
+      if (!kc || typeof kc.push !== 'function') { if (guardTries++ < 120) setTimeout(installPushGuard, 500); return; }
+      if (kc.__blankGuard) return;
+      var op = kc.push;
+      kc.push = function (json, baseRev) {
+        if (isBlankDoc(json)) { var e = new Error('blank-push-blocked'); e.code = 'kansas/blank-push-blocked'; return Promise.reject(e); }
+        return op.apply(this, arguments);
+      };
+      kc.__blankGuard = true;
+    } catch (e) { console.warn('push-guard', e); }
+  }
+  installPushGuard();
   function reconcile() {
     try {
       if (typeof S === 'undefined' || !S || typeof S !== 'object') return;
@@ -6680,7 +6711,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
         window.dispatchEvent(new CustomEvent('kansas-channels-refresh'));
         return;
       }
-      if (loc && hasDays(loc) && !same(loc, cl) && (!cl || lastAt(loc) >= lastAt(cl)) && !cloudReadOnly()) {
+      if (loc && hasDays(loc) && !same(loc, cl) && (!cl || lastAt(loc) >= lastAt(cl)) && !cloudReadOnly() && safeToSave()) {
         S.channels = loc;
         saveDB();
       }
