@@ -291,7 +291,10 @@ body[data-sec="expiry"]{--sec:var(--s-exp)}
 /* تجربة: تحليل المخزون بشكل لوحة تحكم (كروت ناعمة بدل الجداول) */
 #pn-analysis{background:linear-gradient(160deg,rgba(143,180,232,.07),transparent 55%),var(--card);border-radius:22px}
 #pn-analysis .h{font-size:17px;letter-spacing:.2px}
-#pn-analysis .cards-grid{gap:16px}
+#pn-analysis .cards-grid{gap:16px;grid-template-columns:1fr}
+#pn-analysis .pcard{width:100%;max-width:100%;box-sizing:border-box;break-inside:avoid}
+#pn-analysis .pgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+#pn-analysis .pgrid>*{min-width:0}
 #pn-analysis .pcard{border:0;border-radius:18px;padding:18px;background:linear-gradient(180deg,var(--card2),var(--card));box-shadow:0 10px 30px rgba(0,0,0,.22)}
 #pn-analysis .pcard.st-ok{border-top:3px solid var(--ok)}
 #pn-analysis .pcard.st-bad{border-top:3px solid var(--bad)}
