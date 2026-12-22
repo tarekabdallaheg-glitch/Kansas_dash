@@ -1642,6 +1642,7 @@ function loadDB() {
     const m = readMainDB();
     if (m.status === 'ok') { DB_STATUS = 'ok'; return m.data; }
     const auto = loadAutoBackup();
+    try { const raw = localStorage.getItem(STORE_KEY); if (raw !== null) localStorage.setItem(STORE_KEY + '_corrupt_' + Date.now(), raw); } catch (e) {}
     if (auto) {
         DB_STATUS = 'ok';
         toast('تم استعادة آخر نسخة تلقائية لأن البيانات الأساسية تعذّرت قراءتها');
