@@ -1475,7 +1475,7 @@ const clampToday = key => { const e = monthEnd(key), t = todayStr(); return e < 
 const addDays = (day, n) => { const [y, m, d] = day.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
 const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 const weekdayOf = day => { const [y, m, d] = day.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); };
-const lyDay = day => (Number(day.slice(0, 4)) - 1) + day.slice(4);
+const lyDay = day => { const [y,m,d]=day.split('-').map(Number); const ly=y-1; const last=new Date(Date.UTC(ly,m,0)).getUTCDate(); return ly+'-'+String(m).padStart(2,'0')+'-'+String(Math.min(d,last)).padStart(2,'0'); };
 const inRange = (d, from, to) => (!from || d >= from) && (!to || d <= to);
 function eachDay(from, to, fn) {
     if (!from || !to) return;
