@@ -359,6 +359,12 @@ body[data-sec="expiry"]{--sec:var(--s-exp)}
 #pn-transfers .tt-btn{min-height:56px;font-size:18px;font-weight:800;flex:1}
 #pn-transfers .inp{min-height:56px;font-size:18px;border:2px solid var(--border)}
 #pn-transfers .btn{min-height:52px;font-size:17px;font-weight:800}
+header .tabs{flex:1;border:2px solid var(--border)}
+header .tabs .btn{min-height:52px;font-size:16px;font-weight:800}
+.card{border:2px solid var(--border);box-shadow:0 10px 28px rgba(0,0,0,.16)}
+.inp{border:2px solid var(--border);font-size:17px;min-height:52px}
+.btn{font-weight:800}
+.muted{color:var(--text);opacity:.82}
 #tr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
 #tr-list .prow{display:flex;justify-content:space-between;align-items:center;gap:14px;background:var(--card);border:2px solid var(--border);color:var(--text);border-radius:16px;padding:18px;margin-top:12px;font-size:22px;font-weight:800;box-shadow:0 8px 22px rgba(0,0,0,.18)}
 #tr-list .prow .pname{font-size:22px}
@@ -812,6 +818,13 @@ body.print-analysis #pn-analysis .pgrid > label.fld:has(> input[data-nav="close"
                 </div>
             </div>
         </div>
+    <nav class="tabs no-print">
+        <button class="btn on" id="tab-btn-revenue" onclick="switchTab('revenue')">تقرير الإيرادات <span id="tab-badge-rev" class="tab-dot"></span></button>
+        <button class="btn" id="tab-btn-salesforecast" onclick="switchTab('salesforecast')">Sales Forecasting</button>
+        <button class="btn" id="tab-btn-inventory" onclick="switchTab('inventory')">المخزون <span id="tab-badge-inv" class="tab-dot"></span></button>
+      <button class="btn" id="tab-btn-channels" onclick="switchTab('channels')">قنوات البيع</button>
+      <button class="btn" id="tab-btn-performance" onclick="switchTab('performance')">خريطة الأداء العام</button>
+    </nav>
         <div class="row actions">
             <button class="btn btn-red" onclick="lockSystem()"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>قفل</button>
         </div>
@@ -827,13 +840,6 @@ body.print-analysis #pn-analysis .pgrid > label.fld:has(> input[data-nav="close"
         <input type="month" id="month-input" class="inp sm" onchange="changeMonth()" style="width:190px">
     </div>
 
-    <nav class="tabs no-print">
-        <button class="btn on" id="tab-btn-revenue" onclick="switchTab('revenue')">تقرير الإيرادات <span id="tab-badge-rev" class="tab-dot"></span></button>
-        <button class="btn" id="tab-btn-salesforecast" onclick="switchTab('salesforecast')">Sales Forecasting</button>
-        <button class="btn" id="tab-btn-inventory" onclick="switchTab('inventory')">المخزون <span id="tab-badge-inv" class="tab-dot"></span></button>
-      <button class="btn" id="tab-btn-channels" onclick="switchTab('channels')">قنوات البيع</button>
-      <button class="btn" id="tab-btn-performance" onclick="switchTab('performance')">خريطة الأداء العام</button>
-    </nav>
 
     <!-- ================= الإيرادات ================= -->
     <section id="tab-revenue" class="wrap" style="padding:0">
