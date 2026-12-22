@@ -295,6 +295,15 @@ body[data-sec="expiry"]{--sec:var(--s-exp)}
 #pn-analysis .pcard{width:100%;max-width:100%;box-sizing:border-box;break-inside:avoid}
 #pn-analysis .pgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
 #pn-analysis .pgrid>*{min-width:0}
+#pn-analysis .pgrid{gap:20px 28px}
+#pn-analysis .fld{font-size:16px}
+#pn-analysis .fld b{font-size:28px}
+#pn-analysis .inp{padding:16px;font-size:18px;min-height:56px}
+#pn-analysis .ptitle .pname{font-size:22px}
+#pn-analysis .pcard{border:2px solid #64748B;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+#pn-analysis .fld{background:rgba(100,116,139,.14);border:1px solid rgba(148,163,184,.35);border-radius:14px;padding:12px 14px}
+#pn-analysis .fld{color:var(--text)}
+#pn-analysis .fld span{font-weight:800}
 #pn-analysis .pcard{border:0;border-radius:18px;padding:18px;background:linear-gradient(180deg,var(--card2),var(--card));box-shadow:0 10px 30px rgba(0,0,0,.22)}
 #pn-analysis .pcard.st-ok{border-top:3px solid var(--ok)}
 #pn-analysis .pcard.st-bad{border-top:3px solid var(--bad)}
@@ -4956,8 +4965,8 @@ function renderAnalysis() {
                     <select class="inp" id="acs-${esc(p.id)}" onchange="liveAn()">${causeOptions(cs)}</select></label>
                 <div class="fld ${cs === 'أخرى' ? '' : 'hidden'}" id="acnw-${esc(p.id)}" style="grid-column:1/-1"><span>وضح السبب</span>
                     <input class="inp" type="text" id="acn-${esc(p.id)}" value="${esc(cn)}" placeholder="اكتب السبب" oninput="liveAn()"></div>
-                <div class="fld" style="grid-column:1/-1"><span>العجز / الزيادة (بعد خصم الهالك)</span><b id="av-${esc(p.id)}">-</b> <small id="avp-${esc(p.id)}" class="muted"></small></div>
-                <div class="fld" style="grid-column:1/-1"><span>القيمة بالفلوس</span><b id="avl-${esc(p.id)}">-</b></div>
+                <div class="fld"><span>العجز / الزيادة (بعد خصم الهالك)</span><b id="av-${esc(p.id)}">-</b> <small id="avp-${esc(p.id)}" class="muted"></small></div>
+                <div class="fld"><span>القيمة بالفلوس</span><b id="avl-${esc(p.id)}">-</b></div>
                 ${isTargetProduct(p) ? `<div class="fld" style="grid-column:1/-1"><span>نسبة الـ Yield (المعياري − الفعلي) ÷ الفعلي</span><b id="yl-${esc(p.id)}">-</b></div>` : ''}
                 <div class="fld hidden" id="awh-${esc(p.id)}" style="grid-column:1/-1;color:var(--gold2)">الهالك والسبب بيتفتحوا بعد كتابة المباع والجرد الفعلي، ويتقفلوا لو فيه زيادة</div>
             </div>
