@@ -825,21 +825,19 @@ body.print-analysis #pn-analysis .pgrid > label.fld:has(> input[data-nav="close"
       <button class="btn" id="tab-btn-channels" onclick="switchTab('channels')">قنوات البيع</button>
       <button class="btn" id="tab-btn-performance" onclick="switchTab('performance')">خريطة الأداء العام</button>
     </nav>
-        <div class="row actions">
-            <button class="btn btn-red" onclick="lockSystem()"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>قفل</button>
-        </div>
-    </header>
-
-    <div id="backup-alert" class="note hidden no-print"></div>
-
-    <div class="card flat row between no-print" style="padding:0 2px">
+    <div class="row between no-print" style="display:flex;align-items:center;gap:10px">
         <div>
             <div class="eyebrow">الشهر التشغيلي</div>
             <div class="h" id="active-month-title" style="margin:2px 0 0"></div>
         </div>
         <input type="month" id="month-input" class="inp sm" onchange="changeMonth()" style="width:190px">
     </div>
+        <div class="row actions">
+            <button class="btn btn-red" onclick="lockSystem()"><svg class="ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>قفل</button>
+        </div>
+    </header>
 
+    <div id="backup-alert" class="note hidden no-print"></div>
 
     <!-- ================= الإيرادات ================= -->
     <section id="tab-revenue" class="wrap" style="padding:0">
