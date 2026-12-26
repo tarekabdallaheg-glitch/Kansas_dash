@@ -6776,5 +6776,34 @@ localStorage.setItem(CK,JSON.stringify(o));
 window.dispatchEvent(new CustomEvent('kansas-channels-changed'));}
 }catch(e){console.warn('channels-seed',e);}})();
 </script>
+<script>
+/* بذرة قنوات 23-25 ديسمبر 2026 من ضيافة + إيراد يوم 25 — تندمج مرة واحدة ولا تعدّل أيام مدخلة */
+(function(){try{var CK='kansas_channels_v1';var seed={"2026-12-23":{"takeaway":{"rev":7256.94,"ord":25},"saloon":{"rev":6027.82,"ord":23},"drive":{"rev":1719.98,"ord":6},"delivery":{"rev":61927.55,"ord":164},"pickup":{"rev":3848.23,"ord":8}},"2026-12-24":{"takeaway":{"rev":8848.88,"ord":33},"saloon":{"rev":9571.88,"ord":33},"drive":{"rev":2343.94,"ord":14},"delivery":{"rev":67632.43,"ord":164},"pickup":{"rev":3889.0,"ord":9}},"2026-12-25":{"takeaway":{"rev":10738.75,"ord":46},"saloon":{"rev":6682.95,"ord":12},"drive":{"rev":1239.98,"ord":8},"delivery":{"rev":77264.1,"ord":187},"pickup":{"rev":2970.91,"ord":6}}};
+var raw=localStorage.getItem(CK);var o=raw?JSON.parse(raw):null;
+if(!o||typeof o!=='object')o={v:1,years:{},log:[]};
+if(!o.years)o.years={};if(!o.years['2026'])o.years['2026']={status:'draft',approvedAt:null,days:{}};
+if(!o.years['2026'].days)o.years['2026'].days={};
+var changed=false;Object.keys(seed).forEach(function(d){if(!o.years['2026'].days[d]){o.years['2026'].days[d]=seed[d];changed=true;}});
+if(changed){if(!Array.isArray(o.log))o.log=[];o.log.push({at:new Date().toISOString(),action:'seed-dec2026-channels-23-25'});
+localStorage.setItem(CK,JSON.stringify(o));
+window.dispatchEvent(new CustomEvent('kansas-channels-changed'));}
+}catch(e){console.warn('channels-seed-23-25',e);}})();
+(function(){function applySales(){try{
+if(typeof S==='undefined'||!S||typeof S!=='object')return;
+if(typeof DB_STATUS!=='undefined'&&DB_STATUS!=='ok')return;
+if(!Array.isArray(S.products)||!S.products.length)return;
+if(typeof BASE_REV==='undefined'||BASE_REV===null)return;
+if(typeof cloudReadOnly==='function'&&cloudReadOnly())return;
+if(!S.sales)S.sales={};
+if(!S.sales['2026-12-25']){S.sales['2026-12-25']={revenue:98896.69,orders:259};
+if(typeof saveDB==='function')saveDB();
+if(typeof renderAll==='function')renderAll();}
+}catch(e){console.warn('sales-seed-2026-12-25',e);}}
+var oR=window.kansasOnRemote;
+if(typeof oR==='function')window.kansasOnRemote=function(){var r=oR.apply(this,arguments);setTimeout(applySales,600);return r;};
+var oC=window.kansasCloudChanged;
+if(typeof oC==='function')window.kansasCloudChanged=function(){var r=oC.apply(this,arguments);setTimeout(applySales,2500);return r;};
+setTimeout(applySales,4000);})();
+</script>
 </body>
 </html>
