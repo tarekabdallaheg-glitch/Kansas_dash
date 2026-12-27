@@ -827,6 +827,7 @@ body.print-analysis #pn-analysis .pgrid > label.fld:has(> input[data-nav="close"
         <button class="btn" id="tab-btn-inventory" onclick="switchTab('inventory')">المخزون <span id="tab-badge-inv" class="tab-dot"></span></button>
       <button class="btn" id="tab-btn-channels" onclick="switchTab('channels')">قنوات البيع</button>
       <button class="btn" id="tab-btn-performance" onclick="switchTab('performance')">خريطة الأداء العام</button>
+      <button class="btn" id="tab-btn-deyafa" onclick="switchTab('deyafa')">ضيافة لايف</button>
     </nav>
     <div class="row between no-print" style="display:flex;align-items:center;gap:10px">
         <div>
@@ -1064,6 +1065,14 @@ body.print-analysis #pn-analysis .pgrid > label.fld:has(> input[data-nav="close"
     <!-- ================= المخزون ================= -->
     <section id="tab-channels" class="wrap hidden" style="padding:0"><div id="channels-root"></div></section>
     <section id="tab-performance" class="wrap hidden" style="padding:0"><div id="perf-root"></div></section>
+    <section id="tab-deyafa" class="wrap hidden" style="padding:0">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 4px">
+        <span style="font-weight:800">ضيافة لايف — أرقام اليوم من جهاز الفرع</span>
+        <a class="btn" href="http://192.168.114.206:8795/" target="_blank" rel="noopener" style="text-decoration:none">افتح في تاب جديد</a>
+      </div>
+      <iframe id="deyafa-frame" title="ضيافة لايف" style="width:100%;height:calc(100vh - 190px);min-height:520px;border:1px solid var(--border);border-radius:14px;background:#111"></iframe>
+      <p style="padding:8px 4px;opacity:.75;font-size:13px">لو الإطار فاضي، افتح من شبكة الفرع أو دوس «افتح في تاب جديد».</p>
+    </section>
     <section id="tab-inventory" class="wrap hidden" style="padding:0">
 
         
@@ -2402,13 +2411,16 @@ function switchTab(tab) {
     $('tab-inventory').classList.toggle('hidden', tab !== 'inventory');
     $('tab-channels').classList.toggle('hidden', tab !== 'channels');
     $('tab-performance').classList.toggle('hidden', tab !== 'performance');
+    $('tab-deyafa').classList.toggle('hidden', tab !== 'deyafa');
     $('tab-btn-revenue').classList.toggle('on', tab === 'revenue');
     $('tab-btn-salesforecast').classList.toggle('on', tab === 'salesforecast');
     $('tab-btn-inventory').classList.toggle('on', tab === 'inventory');
     $('tab-btn-channels').classList.toggle('on', tab === 'channels');
     $('tab-btn-performance').classList.toggle('on', tab === 'performance');
+    $('tab-btn-deyafa').classList.toggle('on', tab === 'deyafa');
     if (tab === 'channels') ensureSalesChannels(function () { if (window.KansasSalesChannels) window.KansasSalesChannels.open($('channels-root')); });
     if (tab === 'performance') loadPerformanceMap();
+    if (tab === 'deyafa') { const f = $('deyafa-frame'); if (f && !f.src) f.src = 'http://192.168.114.206:8795/'; }
     if (tab === 'salesforecast') { renderForecast(); renderVariance(); }
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
