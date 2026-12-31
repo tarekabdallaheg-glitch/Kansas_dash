@@ -827,6 +827,7 @@ body.print-analysis #pn-analysis .pgrid > label.fld:has(> input[data-nav="close"
         <button class="btn" id="tab-btn-inventory" onclick="switchTab('inventory')">المخزون <span id="tab-badge-inv" class="tab-dot"></span></button>
       <button class="btn" id="tab-btn-channels" onclick="switchTab('channels')">قنوات البيع</button>
       <button class="btn" id="tab-btn-performance" onclick="switchTab('performance')">خريطة الأداء العام</button>
+      <button class="btn" id="tab-btn-mgmt" onclick="switchTab('mgmt')">تقرير الإدارة</button>
       <button class="btn" id="tab-btn-deyafa" onclick="switchTab('deyafa')">ضيافة لايف</button>
     </nav>
     <div class="row between no-print" style="display:flex;align-items:center;gap:10px">
@@ -1065,6 +1066,7 @@ body.print-analysis #pn-analysis .pgrid > label.fld:has(> input[data-nav="close"
     <!-- ================= المخزون ================= -->
     <section id="tab-channels" class="wrap hidden" style="padding:0"><div id="channels-root"></div></section>
     <section id="tab-performance" class="wrap hidden" style="padding:0"><div id="perf-root"></div></section>
+    <section id="tab-mgmt" class="wrap hidden" style="padding:0"><div id="mgmt-root"></div></section>
     <section id="tab-deyafa" class="wrap hidden" style="padding:0">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 4px">
         <span style="font-weight:800">ضيافة لايف — أرقام اليوم من جهاز الفرع</span>
@@ -2396,6 +2398,38 @@ function ensureSalesChannels(cb) {
     document.body.appendChild(script);
 }
 
+/* تقرير الإدارة: تحميل كسول لملفات الوحدة (مرة واحدة) — قراءة فقط */
+const MR_LOAD = { css: false, loaded: false, loading: false, queue: [] };
+function ensureManagementReport(cb) {
+    if (MR_LOAD.loaded && window.KansasManagementReport) { if (cb) cb(); return; }
+    if (cb) MR_LOAD.queue.push(cb);
+    if (MR_LOAD.loading) return;
+    MR_LOAD.loading = true;
+    if (!MR_LOAD.css) {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'css/management-report.css';
+        document.head.appendChild(link);
+        MR_LOAD.css = true;
+    }
+    const script = document.createElement('script');
+    script.src = 'modules/management-report.js';
+    script.onload = function () {
+        MR_LOAD.loading = false;
+        MR_LOAD.loaded = !!window.KansasManagementReport;
+        const q = MR_LOAD.queue.splice(0);
+        q.forEach(function (f) { try { f(); } catch (e) { console.error(e); } });
+    };
+    script.onerror = function () {
+        MR_LOAD.loading = false;
+        const q = MR_LOAD.queue.splice(0);
+        const box = $('mgmt-root');
+        if (box) box.innerHTML = '<div style="margin:12px;padding:12px;border:1px solid var(--bad);border-radius:10px">تعذر تحميل تقرير الإدارة. تأكد أن مجلدي modules وcss موجودين بجانب الصفحة.</div>';
+        q.forEach(function (f) { try { f(); } catch (e) { console.error(e); } });
+    };
+    document.body.appendChild(script);
+}
+
 function switchTab(tab) {
     if (tab !== 'inventory' && invView) {
         invView = null;
@@ -2411,15 +2445,18 @@ function switchTab(tab) {
     $('tab-inventory').classList.toggle('hidden', tab !== 'inventory');
     $('tab-channels').classList.toggle('hidden', tab !== 'channels');
     $('tab-performance').classList.toggle('hidden', tab !== 'performance');
+    $('tab-mgmt').classList.toggle('hidden', tab !== 'mgmt');
     $('tab-deyafa').classList.toggle('hidden', tab !== 'deyafa');
     $('tab-btn-revenue').classList.toggle('on', tab === 'revenue');
     $('tab-btn-salesforecast').classList.toggle('on', tab === 'salesforecast');
     $('tab-btn-inventory').classList.toggle('on', tab === 'inventory');
     $('tab-btn-channels').classList.toggle('on', tab === 'channels');
     $('tab-btn-performance').classList.toggle('on', tab === 'performance');
+    $('tab-btn-mgmt').classList.toggle('on', tab === 'mgmt');
     $('tab-btn-deyafa').classList.toggle('on', tab === 'deyafa');
     if (tab === 'channels') ensureSalesChannels(function () { if (window.KansasSalesChannels) window.KansasSalesChannels.open($('channels-root')); });
     if (tab === 'performance') loadPerformanceMap();
+    if (tab === 'mgmt') ensureManagementReport(function () { if (window.KansasManagementReport) window.KansasManagementReport.open($('mgmt-root')); });
     if (tab === 'deyafa') { const f = $('deyafa-frame'); if (f && !f.src) f.src = 'http://192.168.114.206:8795/'; }
     if (tab === 'salesforecast') { renderForecast(); renderVariance(); }
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -6538,11 +6575,14 @@ function applyNavState(s) {
     $('tab-inventory').classList.toggle('hidden', activeTab !== 'inventory');
     $('tab-channels').classList.toggle('hidden', activeTab !== 'channels');
     $('tab-performance').classList.toggle('hidden', activeTab !== 'performance');
+    $('tab-mgmt').classList.toggle('hidden', activeTab !== 'mgmt');
     $('tab-btn-revenue').classList.toggle('on', activeTab === 'revenue');
     $('tab-btn-salesforecast').classList.toggle('on', activeTab === 'salesforecast');
     $('tab-btn-inventory').classList.toggle('on', activeTab === 'inventory');
     $('tab-btn-channels').classList.toggle('on', activeTab === 'channels');
     $('tab-btn-performance').classList.toggle('on', activeTab === 'performance');
+    $('tab-btn-mgmt').classList.toggle('on', activeTab === 'mgmt');
+    if (activeTab === 'mgmt') ensureManagementReport(function () { if (window.KansasManagementReport) window.KansasManagementReport.open($('mgmt-root')); });
     if (activeTab === 'channels') ensureSalesChannels(function () { if (window.KansasSalesChannels) window.KansasSalesChannels.open($('channels-root')); });
     if (activeTab === 'performance') loadPerformanceMap();
     if (invView) document.body.dataset.sec = invView; else document.body.removeAttribute('data-sec');
