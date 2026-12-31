@@ -16,7 +16,7 @@
 
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function pad2(n){return String(n).padStart(2,'0');}
-  function isNum(x){return x!==null&&x!==undefined&&isFinite(Number(x));}
+  function isNum(x){return x!==null&&x!==undefined&&typeof x!=='boolean'&&!(typeof x==='string'&&x.trim()==='')&&isFinite(Number(x));}
   function fmt(n,d){return isNum(n)?Number(n).toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}):'—';}
   function fmt2(n){return isNum(n)?Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';}
   function pct1(n){return isNum(n)?Number(n).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'—';}
@@ -29,8 +29,8 @@
   /* لقطة واحدة مجمدة من البيانات المتزامنة — قراءة فقط، صفر كتابة */
   function takeSnapshot(){
     var channels = null;
-    try { var raw = localStorage.getItem('kansas_channels_v1'); if (raw) channels = JSON.parse(raw); } catch(e){}
-    if ((!channels || !channels.years || !Object.keys(channels.years).length) && typeof S !== 'undefined' && S && S.channels) channels = S.channels;
+    try { if (typeof S !== 'undefined' && S && S.channels && S.channels.years && Object.keys(S.channels.years).length) channels = S.channels; } catch(e){}
+    if (!channels) { try { var raw = localStorage.getItem('kansas_channels_v1'); if (raw) channels = JSON.parse(raw); } catch(e){} }
     var sales = {}, lyDaily = {}, monthly = {};
     try { if (typeof S !== 'undefined' && S) { sales = S.sales||{}; lyDaily = S.lyDaily||{}; monthly = S.monthly||{}; } } catch(e){}
     return JSON.parse(JSON.stringify({ channels: channels||{years:{}}, sales: sales, lyDaily: lyDaily, monthly: monthly, at: new Date() }));
@@ -125,6 +125,8 @@
       cur: cur, curCh: curCh, totalDays: totalDays, partial: partial,
       prevM: prevM, prevSame: prevSame, prevFull: prevFull, prevCmp: cmp(prevSame),
       lyM: shiftMonth(month,-12), ly: ly, lyFull: lyFull, lyCmp: cmp(ly),
+      prevWarn: (partial && prevSame.has && prevSame.days!==null && prevSame.days < cur.days) ? 'تحذير: أيام المقارنة ناقصة ('+prevSame.days+' من '+cur.days+')' : null,
+      lyWarn: (partial && ly.has && ly.days!==null && ly.days < cur.days) ? 'تحذير: أيام المقارنة ناقصة ('+ly.days+' من '+cur.days+')' : null,
       avg: (cur.has && cur.ord>0) ? cur.rev/cur.ord : null
     };
   }
@@ -132,7 +134,7 @@
   function cmpRow(label, base, c, note){
     var cls = c.change===null ? '' : (c.change>=0 ? 'mr-up' : 'mr-down');
     var arrow = c.change===null ? '' : (c.change>=0 ? '▲ ' : '▼ ');
-    return '<tr><td>'+esc(label)+(note?' <span class="mr-note">'+esc(note)+'</span>':'')+'</td>'
+    return '<tr><td>'+esc(label)+(base&&base.src?' <span class="mr-note">المصدر: '+esc(base.src)+'</span>':'')+(note?' <span class="mr-note">'+esc(note)+'</span>':'')+'</td>'
       + '<td>'+(base&&base.has?ltr(fmt(base.rev)):'—')+'</td>'
       + '<td>'+(base&&base.has?ltr(fmt(base.ord)):'—')+'</td>'
       + '<td class="'+cls+'">'+(c.ach===null?'—':ltr(pct1(c.ach)))+'</td>'
@@ -142,10 +144,10 @@
 
   function render(){
     if (!ROOT) return;
-    if (!MONTH) MONTH = (typeof activeMonth !== 'undefined' && activeMonth) ? activeMonth : new Date().toISOString().slice(0,7);
+    if (!MONTH) MONTH = (typeof activeMonth !== 'undefined' && activeMonth) ? activeMonth : (function(){var d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1);})();
     if (!SNAP) SNAP = takeSnapshot();
     var r = compute(MONTH);
-    var atTxt = r.at.toLocaleString('ar-EG-u-nu-latn',{day:'numeric',month:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+    var atTxt = new Date(r.at).toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+' بتوقيت القاهرة';
     var chRows = CH.map(function(c){
       var v = r.curCh.byCh[c.k];
       var share = (r.curCh.has && r.curCh.rev>0 && v.has) ? v.rev/r.curCh.rev*100 : null;
@@ -175,10 +177,10 @@
           + '<div class="mr-sec">المقارنات ونسبة التحقيق</div>'
           + '<div class="tbl-wrap"><table class="mr-tbl"><thead><tr><th>الفترة</th><th>الإيراد</th><th>العمليات</th><th>التحقيق</th><th>التغير</th><th>الفرق</th></tr></thead><tbody>'
           + cmpRow(monthLabel(r.month)+' (الحالي)', r.cur, {ach:r.cur.has?100:null,change:null,diff:null}, r.partial?r.cur.days+' يوم':'')
-          + cmpRow(monthLabel(r.prevM)+' (السابق)', r.prevSame, r.prevCmp, r.partial?'نفس الأيام':'')
+          + cmpRow(monthLabel(r.prevM)+' (السابق)', r.prevSame, r.prevCmp, [r.partial?'نفس الأيام':'',r.prevWarn||''].filter(Boolean).join(' — '))
           + (r.partial && r.prevFull.has ? cmpRow(monthLabel(r.prevM)+' كامل', r.prevFull, {ach:null,change:null,diff:null}, 'للمعلومية') : '')
-          + cmpRow(monthLabel(r.lyM)+' (السنة اللي فاتت)', r.ly, r.lyCmp, r.ly.has ? (r.partial?'نفس الأيام':'') : 'لا توجد بيانات')
-          + (r.partial && r.lyFull.has && r.ly.has ? cmpRow(monthLabel(r.lyM)+' كامل', r.lyFull, {ach:null,change:null,diff:null}, 'للمعلومية') : '')
+          + cmpRow(monthLabel(r.lyM)+' (السنة اللي فاتت)', r.ly, r.lyCmp, r.ly.has ? [r.partial?'نفس الأيام':'',r.lyWarn||''].filter(Boolean).join(' — ') : 'لا توجد بيانات')
+          + (r.partial && r.lyFull.has ? cmpRow(monthLabel(r.lyM)+' كامل', r.lyFull, {ach:null,change:null,diff:null}, 'للمعلومية') : '')
           + '</tbody></table></div>'
           + '<div class="mr-note">نسبة التحقيق = إيراد الشهر ÷ إيراد فترة المقارنة. الشهر الجزئي يُقارن بنفس عدد الأيام المسجلة.</div>'
         : '<div class="mr-empty">لا توجد بيانات مسجلة لشهر '+esc(monthLabel(r.month))+'.</div>')
@@ -192,9 +194,10 @@
     if (ex) ex.addEventListener('click', function(){ exportImage(r); });
   }
 
+  function rr(x,a,b,w,h,rad){ if (x.roundRect) { x.roundRect(a,b,w,h,rad); return; } rad=Math.min(rad,w/2,h/2); x.moveTo(a+rad,b); x.arcTo(a+w,b,a+w,b+h,rad); x.arcTo(a+w,b+h,a,b+h,rad); x.arcTo(a,b+h,a,b,rad); x.arcTo(a,b,a+w,b,rad); x.closePath(); }
   /* تصدير صورة مرسومة على Canvas: عربي RTL ثابت الشكل على كل جهاز */
   function exportImage(r){
-    var W = 1080, H = 1350, scale = 2;
+    var W = 1080, H = 1520, scale = 2;
     var cv = document.createElement('canvas'); cv.width = W*scale; cv.height = H*scale;
     var x = cv.getContext('2d'); x.scale(scale,scale);
     x.fillStyle = '#FFFFFF'; x.fillRect(0,0,W,H);
@@ -208,7 +211,7 @@
     function card(cx, cy, w, h, label, value, unit, main){
       x.fillStyle = main ? '#FEF2F2' : '#F8FAFC';
       x.strokeStyle = main ? '#FCA5A5' : '#E2E8F0'; x.lineWidth = 2;
-      x.beginPath(); x.roundRect(cx,cy,w,h,20); x.fill(); x.stroke();
+      x.beginPath(); rr(x,cx,cy,w,h,20); x.fill(); x.stroke();
       x.fillStyle = '#475569'; x.font = '700 28px "Segoe UI",Tahoma,sans-serif'; x.textAlign='center'; x.direction='rtl';
       x.fillText(label, cx+w/2, cy+48);
       x.fillStyle = '#0F172A'; x.font = '800 52px "Segoe UI",Tahoma,sans-serif'; x.direction='ltr';
@@ -234,8 +237,8 @@
       x.fillText(v.has?fmt(v.rev):'—', 40, y);
       x.fillStyle = '#475569'; x.font = '700 26px "Segoe UI",Tahoma,sans-serif';
       x.fillText(share===null?'—':pct1(share), 330, y);
-      x.fillStyle = '#E2E8F0'; x.beginPath(); x.roundRect(40, y+14, W-80, 12, 6); x.fill();
-      if (share!==null){ x.fillStyle = c.color; x.beginPath(); x.roundRect(W-40-(W-80)*Math.min(100,share)/100, y+14, (W-80)*Math.min(100,share)/100, 12, 6); x.fill(); }
+      x.fillStyle = '#E2E8F0'; x.beginPath(); rr(x,40, y+14, W-80, 12, 6); x.fill();
+      if (share!==null){ x.fillStyle = c.color; x.beginPath(); rr(x,W-40-(W-80)*Math.min(100,share)/100, y+14, (W-80)*Math.min(100,share)/100, 12, 6); x.fill(); }
       y += 26;
     });
 
@@ -245,7 +248,7 @@
     function cmpLine(label, base, c){
       y += 66;
       x.fillStyle = '#F8FAFC'; x.strokeStyle = '#E2E8F0'; x.lineWidth = 2;
-      x.beginPath(); x.roundRect(40, y-46, W-80, 60, 14); x.fill(); x.stroke();
+      x.beginPath(); rr(x,40, y-46, W-80, 60, 14); x.fill(); x.stroke();
       x.fillStyle = '#0F172A'; x.font = '700 28px "Segoe UI",Tahoma,sans-serif'; x.direction='rtl'; x.textAlign='right';
       x.fillText(label, W-64, y-6);
       x.direction='ltr'; x.textAlign='left'; x.font = '800 28px "Segoe UI",Tahoma,sans-serif';
@@ -255,12 +258,14 @@
         x.fillText(pct1(c.ach), 400, y-6);
       }
     }
-    cmpLine(monthLabel(r.month)+' (الحالي)', r.cur, {ach:null,change:null});
-    cmpLine(monthLabel(r.prevM)+' (السابق)'+(r.partial?' — نفس الأيام':''), r.prevSame, r.prevCmp);
-    cmpLine(monthLabel(r.lyM)+' (السنة اللي فاتت)'+(r.ly.has?(r.partial?' — نفس الأيام':''):' — لا توجد بيانات'), r.ly, r.lyCmp);
+    cmpLine(monthLabel(r.month)+' (الحالي)'+(r.cur.src?' — '+r.cur.src:''), r.cur, {ach:null,change:null});
+    cmpLine(monthLabel(r.prevM)+' (السابق)'+(r.prevSame.src?' — '+r.prevSame.src:'')+(r.partial?' — نفس الأيام':'')+(r.prevWarn?' — '+r.prevWarn:''), r.prevSame, r.prevCmp);
+    if (r.partial && r.prevFull.has) cmpLine(monthLabel(r.prevM)+' كامل — للمعلومية'+(r.prevFull.src?' — '+r.prevFull.src:''), r.prevFull, {ach:null,change:null});
+    cmpLine(monthLabel(r.lyM)+' (السنة اللي فاتت)'+(r.ly.src?' — '+r.ly.src:'')+(r.ly.has?(r.partial?' — نفس الأيام':''):' — لا توجد بيانات')+(r.lyWarn?' — '+r.lyWarn:''), r.ly, r.lyCmp);
+    if (r.partial && r.lyFull.has) cmpLine(monthLabel(r.lyM)+' كامل — للمعلومية'+(r.lyFull.src?' — '+r.lyFull.src:''), r.lyFull, {ach:null,change:null});
 
     x.fillStyle = '#64748B'; x.font = '600 22px "Segoe UI",Tahoma,sans-serif'; x.direction='rtl'; x.textAlign='center';
-    x.fillText('KANSAS PREMIUM — نسبة التحقيق = إيراد الشهر ÷ إيراد فترة المقارنة', W/2, H-36);
+    x.fillText('KANSAS PREMIUM — آخر قراءة: '+new Date(r.at).toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'})+' بتوقيت القاهرة'+(r.source?' — مصدر الشهر: '+r.source:''), W/2, H-36);
 
     cv.toBlob(function(blob){
       if (!blob) return;
@@ -268,7 +273,7 @@
       var file = null;
       try { file = new File([blob], name, {type:'image/png'}); } catch(e){}
       if (file && navigator.canShare && navigator.canShare({files:[file]})) {
-        navigator.share({files:[file], title:'تقرير الإدارة الشهري'}).catch(function(){ download(blob,name); });
+        navigator.share({files:[file], title:'تقرير الإدارة الشهري'}).catch(function(err){ if (err && err.name==='AbortError') return; download(blob,name); });
       } else download(blob,name);
     }, 'image/png');
   }
