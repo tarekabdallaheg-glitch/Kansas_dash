@@ -91,19 +91,28 @@
     return { rev:null, ord:null, days:0, has:false, src:null };
   }
 
+  /* إجمالي أي شهر من مصدره المتاح: قنوات البيع لو مدخلة، وإلا الإيراد اليومي.
+     كل شهر مستقل: ديسمبر قنواته مدخلة ونوفمبر موجود في الإيراد اليومي،
+     فالمقارنة لازم تقرأ نوفمبر من الإيراد اليومي مش تستنى قنواته. */
+  function monthTotal(snap, month, onlyDays){
+    var c = channelsMonth(snap, month, onlyDays);
+    if (c.has) { c.src = 'قنوات البيع'; return c; }
+    var s = salesMonth(snap, month, onlyDays);
+    if (s.has) s.src = 'الإيراد اليومي';
+    return s;
+  }
+
   function compute(month){
     var snap = SNAP;
     var curCh = channelsMonth(snap, month);
-    var curSales = salesMonth(snap, month);
-    var useCh = curCh.has;
-    var cur = useCh ? curCh : curSales;
+    var cur = monthTotal(snap, month);
     var totalDays = daysInMonth(month);
     var partial = cur.has && cur.days < totalDays;
     var onlyDays = partial ? cur.dayNums : null;
 
     var prevM = shiftMonth(month,-1);
-    var prevSame = useCh ? channelsMonth(snap, prevM, onlyDays) : salesMonth(snap, prevM, onlyDays);
-    var prevFull = useCh ? channelsMonth(snap, prevM) : salesMonth(snap, prevM);
+    var prevSame = monthTotal(snap, prevM, onlyDays);
+    var prevFull = monthTotal(snap, prevM);
     var ly = lyMonth(snap, month, onlyDays);
     var lyFull = lyMonth(snap, month, null);
 
@@ -112,7 +121,7 @@
       return { ach: cur.rev/base.rev*100, change:(cur.rev-base.rev)/Math.abs(base.rev)*100, diff: cur.rev-base.rev };
     }
     return {
-      month: month, at: snap.at, source: useCh ? 'قنوات البيع' : (curSales.has ? 'الإيراد اليومي' : null),
+      month: month, at: snap.at, source: cur.has ? cur.src : null,
       cur: cur, curCh: curCh, totalDays: totalDays, partial: partial,
       prevM: prevM, prevSame: prevSame, prevFull: prevFull, prevCmp: cmp(prevSame),
       lyM: shiftMonth(month,-12), ly: ly, lyFull: lyFull, lyCmp: cmp(ly),
