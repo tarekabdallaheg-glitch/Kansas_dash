@@ -776,6 +776,7 @@ body.print-analysis #pn-analysis .pgrid > label.fld:has(> input[data-nav="close"
     .row:has(> #an-save){flex-wrap:wrap;overflow-x:visible}
 }
 </style>
+<link rel="stylesheet" href="css/inventory-analysis.css">
 </head>
 <body>
 
@@ -6815,5 +6816,6 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').
 })();
 </script>
 <script>document.addEventListener('keydown',function(e){if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;var t=[...document.querySelectorAll('header .tabs .btn')];var i=t.indexOf(document.activeElement);if(i<0)return;e.preventDefault();var n=e.key==='Home'?0:e.key==='End'?t.length-1:(i+(e.key==='ArrowLeft'?1:-1)+t.length)%t.length;t[n].focus();t[n].click();});</script>
+<script src="modules/inventory-analysis.js"></script>
 </body>
 </html>
