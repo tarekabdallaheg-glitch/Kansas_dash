@@ -18,6 +18,81 @@
     { key: 'breast', label: 'إجمالي الصدر', test: function (n) { return n.indexOf('صدر') >= 0; } },
     { key: 'chicken', label: 'إجمالي الدجاج', test: function (n) { return n.indexOf('دجاج') >= 0; } }
   ];
+
+  /* تصنيف المنتجات: كل قسم بلون وإجمالي عجز أو زيادة بالفلوس */
+  var CATEGORY_DEFS = [
+    { key: 'meat', label: 'لحوم ودجاج', words: ['دجاج','صدر','مسحب','برجر','برغر','اجنحه','جناح','فيليه','استربس','كينج','ميني','لحم','كفته','سجق','هوتدوج','بطاطس','فرايز','شورتنج','ارز','رز','دقيق','خبز','عيش','توست'] },
+    { key: 'sauces', label: 'صوصات', words: ['صوص','كاتشب','مايونيز','مسطرده','مسترده','باربيكيو','رانش','ثوميه','جبنه','جبن','شيدر','هالبينو','مخلل','زيت','سمن','خل','ليمون'] },
+    { key: 'veg', label: 'خضار', words: ['خس','طماطم','خيار','بصل','فلفل','جزر','كرنب','سلو','كولسلو','ذره','مشروم','فطر','بقدونس','كزبره','خضار'] },
+    { key: 'pack', label: 'تغليف', words: ['علب','غطاء','اكياس','كيس','ورق','مناديل','شوكه','ملعقه','معلقه','شفاط','كوب','طبق','صينيه','تغليف','رول','فويل','استرتش','جوانتي','قفاز'] },
+    { key: 'drinks', label: 'مشروبات', words: ['كانز','مياه','ماء','عصير','بيبسي','كولا','سفن','ميرندا','شاي','قهوه','مشروب','صودا','ليمونادا'] }
+  ];
+  function categoryOf(prod) {
+    var n = normName(prod && prod.name);
+    for (var i = 0; i < CATEGORY_DEFS.length; i++) {
+      var words = CATEGORY_DEFS[i].words;
+      for (var j = 0; j < words.length; j++) {
+        if (n.indexOf(normName(words[j])) >= 0) return CATEGORY_DEFS[i];
+      }
+    }
+    return { key: 'other', label: 'أخرى', words: [] };
+  }
+  function categoryAggregate(items) {
+    var a = { money: 0, hasMoney: true, pending: 0 };
+    items.forEach(function (it) {
+      if (it.diff === null || it.diff === undefined || it.price === null || it.price === undefined) { a.hasMoney = false; a.pending++; }
+      else a.money += it.diff * it.price;
+    });
+    return a;
+  }
+  function categoryMoneyHtml(a) {
+    if (!a.hasMoney) return 'لسه ناقص جرد (' + a.pending + ')';
+    if (a.money < 0) return '▼ عجز ' + fmt(Math.abs(a.money), 2) + ' ج.م';
+    if (a.money > 0) return '▲ زيادة ' + fmt(a.money, 2) + ' ج.م';
+    return '✓ مطابق 0.00 ج.م';
+  }
+  function categoryRowHtml(cat, items) {
+    var search = items.map(function (it) { return searchKey(it.p); }).join(' ');
+    return '<tr class="ia-category ia-cat-' + esc(cat.key) + '" data-cat-key="' + esc(cat.key) + '" data-search="' + esc(search) + '">' +
+      '<td colspan="10"><span class="ia-cat-name">' + esc(cat.label) + '</span>' +
+      '<span class="ia-cat-money" data-cat-money>' + categoryMoneyHtml(categoryAggregate(items)) + '</span></td></tr>';
+  }
+  // يرتب الصفوف حسب القسم، ويحط عنوان القسم قبل أصنافه، وإجمالي الزوج تحت العادي والحار مباشرة
+  function categorizedBody(bodyParts, items) {
+    var entries = bodyParts.map(function (html, idx) {
+      return { html: html, item: items[idx], cat: categoryOf(items[idx].p), idx: idx };
+    });
+    var order = {};
+    CATEGORY_DEFS.concat([{ key: 'other' }]).forEach(function (c, i) { order[c.key] = i; });
+    entries.sort(function (a, b) { return (order[a.cat.key] - order[b.cat.key]) || (a.idx - b.idx); });
+    var sortedItems = entries.map(function (e) { return e.item; });
+    var parts = entries.map(function (e) { return e.html; });
+    pairGroups(sortedItems).forEach(function (g) { parts[g.lastIndex] += pairRowHtml(g); });
+    var out = '', current = null, groupItems = [];
+    entries.forEach(function (e, i) {
+      if (!current || current.key !== e.cat.key) {
+        current = e.cat;
+        groupItems = entries.filter(function (x) { return x.cat.key === current.key; }).map(function (x) { return x.item; });
+        out += categoryRowHtml(current, groupItems);
+      }
+      out += parts[i];
+    });
+    return out;
+  }
+  function updateCategoryRows(items) {
+    var byKey = {};
+    items.forEach(function (it) {
+      var cat = categoryOf(it.p);
+      if (!byKey[cat.key]) byKey[cat.key] = [];
+      byKey[cat.key].push(it);
+    });
+    document.querySelectorAll('#an-cards tr.ia-category').forEach(function (row) {
+      var list = byKey[row.getAttribute('data-cat-key')] || [];
+      var cell = row.querySelector('[data-cat-money]');
+      if (cell) cell.textContent = categoryMoneyHtml(categoryAggregate(list));
+    });
+  }
+
   function normName(t) {
     return String(t || '')
       .replace(/[\u064B-\u0652]/g, '')
@@ -247,7 +322,7 @@
           '<span id="awh-' + esc(p.id) + '" class="hidden"></span>' +
         '</div></td></tr>';
     });
-    var body = insertPairRows(bodyParts, pairItems);
+    var body = categorizedBody(bodyParts, pairItems);
     cards.innerHTML = shell('تحليل المخزون', '', '<tbody>' + body + '</tbody>' + totalsFoot(rowsForTotals));
     liveAn();
     applySearch('an-cards', 'an-search', 'an-nomatch');
@@ -286,7 +361,7 @@
         '<td>' + (x.closing === null ? '—' : fmt(x.closing, 2)) + '</td><td>' + fmt(x.sold, 2) + '</td>' +
         '<td class="' + cls + '">' + diffMark(o.vr) + '</td><td>' + fmt(x.waste, 2) + '</td></tr>';
     });
-    var body = insertPairRows(bodyParts, pairItems);
+    var body = categorizedBody(bodyParts, pairItems);
     host.innerHTML = shell('تحليل المخزون', kpis, '<tbody>' + body + '</tbody>' + totalsFoot(rowsForTotals));
     applySearch('an-cards', 'an-search', 'an-nomatch');
     applyCritFilter();
@@ -321,6 +396,7 @@
         close: ac.value, sold: num(as.value), diff: diff, waste: waste, price: p.price });
     });
     updatePairRows(pairItems);
+    updateCategoryRows(pairItems);
     var table = document.querySelector('#an-cards table.ia-table');
     if (table) {
       var old = table.querySelector('tfoot');
@@ -356,6 +432,7 @@
   liveAn = liveTable;
   window.KansasInventoryAnalysis = { render: renderTable, summary: renderSummaryTable,
     _pairs: { pairOf: pairOf, pairGroups: pairGroups, pairAggregate: pairAggregate },
+    _categories: { categoryOf: categoryOf, categoryAggregate: categoryAggregate, categorizedBody: categorizedBody, CATEGORY_DEFS: CATEGORY_DEFS },
     _ui: { flavorOf: flavorOf, flavorChip: flavorChip, diffMark: diffMark },
     _orig: { render: origRender, summary: origSummary, live: origLive } };
 })();
