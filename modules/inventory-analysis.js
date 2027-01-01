@@ -370,6 +370,13 @@
   }
 
   function liveTable() {
+    // الإدخال يحدث الصف والإجماليات بس، من غير قفزة شاشة:
+    // نحفظ مكان السكرول ونعوض فرق ارتفاع ملخص التحليل لما يظهر أول رقم.
+    var wrap = document.querySelector('#an-cards .ia-wrap');
+    var host = $('an-live');
+    var before = { wrapTop: wrap ? wrap.scrollTop : 0, wrapLeft: wrap ? wrap.scrollLeft : 0,
+      winY: window.scrollY || 0, hostH: host ? host.offsetHeight : 0,
+      active: document.activeElement };
     origLive();
     var r = anRange();
     if (!r || !r.to) return;
@@ -397,14 +404,39 @@
     });
     updatePairRows(pairItems);
     updateCategoryRows(pairItems);
-    var table = document.querySelector('#an-cards table.ia-table');
-    if (table) {
-      var old = table.querySelector('tfoot');
-      var tmp = document.createElement('table');
-      tmp.innerHTML = totalsFoot(rowsForTotals);
-      var foot = tmp.querySelector('tfoot');
-      if (old && foot) old.replaceWith(foot);
-      else if (foot) table.appendChild(foot);
+    // إجماليات الوحدات تتحدث في مكانها، من غير استبدال tfoot
+    var byUnit = {};
+    rowsForTotals.forEach(function (x) {
+      var u = x.unit || '—';
+      if (!byUnit[u]) byUnit[u] = { open: 0, rec: 0, tin: 0, tout: 0, close: 0, sold: 0, diff: 0, waste: 0, hasClose: false };
+      var g = byUnit[u];
+      g.open += x.open || 0; g.rec += x.rec || 0; g.tin += x.tin || 0; g.tout += x.tout || 0;
+      g.sold += x.sold || 0; g.waste += x.waste || 0;
+      if (x.close !== null && x.close !== undefined && x.close !== '') { g.close += Number(x.close) || 0; g.hasClose = true; }
+      if (x.diff !== null && x.diff !== undefined) g.diff += x.diff;
+    });
+    document.querySelectorAll('#an-cards tfoot tr[data-ia-total]').forEach(function (row) {
+      var g = byUnit[row.getAttribute('data-ia-total')];
+      if (!g) return;
+      ['open', 'rec', 'tin', 'tout', 'sold', 'waste'].forEach(function (f) {
+        var cell = row.querySelector('[data-t="' + f + '"]');
+        if (cell) cell.textContent = fmt(g[f], 2);
+      });
+      var close = row.querySelector('[data-t="close"]');
+      if (close) close.textContent = g.hasClose ? fmt(g.close, 2) : '—';
+      var diff = row.querySelector('[data-t="diff"]');
+      if (diff) {
+        diff.classList.remove('ia-diff-neg', 'ia-diff-pos', 'ia-diff-zero');
+        diff.classList.add(g.diff < 0 ? 'ia-diff-neg' : (g.diff > 0 ? 'ia-diff-pos' : 'ia-diff-zero'));
+        diff.textContent = diffMark(g.diff);
+      }
+    });
+    // تثبيت الشاشة: نفس سكرول الجدول، وتعويض فرق ارتفاع الملخص
+    if (wrap) { wrap.scrollTop = before.wrapTop; wrap.scrollLeft = before.wrapLeft; }
+    var hostAfter = $('an-live');
+    var delta = (hostAfter ? hostAfter.offsetHeight : 0) - before.hostH;
+    if (delta && before.active && document.contains(before.active)) {
+      window.scrollTo(window.scrollX || 0, before.winY + delta);
     }
   }
 
