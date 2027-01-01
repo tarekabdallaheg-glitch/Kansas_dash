@@ -109,3 +109,19 @@ html.dark .ia-table tr.ia-cat-drinks td{background:#4c1d95}
 html.theme-gold .ia-table tr.ia-category td{background:#2a2110;color:#f3d27a;border-top-color:#f3d27a}
 html.theme-contrast .ia-table tr.ia-category td{background:#000;color:#fff;border:2px solid #fff}
 @media print{.ia-table tr.ia-category td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* منع تراكب الكلام: أعمدة أوسع، صفوف أطول، لف نص كامل */
+table.ia-table{min-width:1480px}
+.ia-table th:nth-child(1),.ia-table td:nth-child(1){width:230px}
+.ia-table th:nth-child(2),.ia-table td:nth-child(2){width:110px}
+.ia-table th:nth-child(n+3),.ia-table td:nth-child(n+3){width:138px}
+.ia-table td,.ia-table thead th{padding:18px 14px;line-height:1.65;word-break:break-word;overflow-wrap:break-word;hyphens:none}
+.ia-table td.ia-name{line-height:1.7}
+.ia-flavor{display:inline-flex;align-items:center;margin-top:6px}
+.ia-kpi b{white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+.ia-table tr.ia-category td{padding:18px 20px;line-height:1.6}
+.ia-cat-name,.ia-cat-money{float:none;display:inline-block;vertical-align:middle}
+.ia-cat-money{margin-inline-start:18px;white-space:normal;overflow-wrap:anywhere}
+.ia-detail-items{gap:14px 26px;line-height:1.7}
+.ia-detail-items>span,.ia-detail-items>label{line-height:1.6;overflow-wrap:anywhere}
+.ia-table .inp{min-height:56px;line-height:1.5}
+@media(max-width:640px){table.ia-table{min-width:1400px}.ia-table td,.ia-table thead th{padding:16px 12px}}
