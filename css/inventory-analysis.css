@@ -91,3 +91,21 @@ html.theme-contrast .ia-table td.ia-diff-neg,html.theme-contrast .ia-table td.ia
 .ia-target{display:inline-block;color:var(--gold2);font-size:12px;line-height:1.4;border:1px solid var(--gold2);border-radius:99px;padding:2px 9px;margin-inline-start:8px;white-space:nowrap}
 @media(max-width:640px){.ia-shell{padding:12px}.ia-title{font-size:20px}table.ia-table{min-width:1240px;font-size:15px}.ia-wrap{max-height:65dvh}}
 @media print{.ia-wrap{max-height:none;overflow:visible}.ia-shell{box-shadow:none;border-color:#999}.ia-table th{background:#dc2626!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.ia-table tfoot td,.ia-table tr.ia-pair-total td{background:#1e3a8a!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.ia-table td{background:#fff!important;color:#000!important}.ia-table td.ia-diff-neg{background:#dc2626!important;color:#fff!important}.ia-table td.ia-diff-pos{background:#fde68a!important;color:#000!important}.ia-table td.ia-diff-zero{background:#16a34a!important;color:#fff!important}.ia-detail{display:none}}
+/* تصنيف المنتجات: كل قسم بلون وإجمالي عجز أو زيادة بالفلوس */
+.ia-table tr.ia-category td{color:#fff;font-weight:900;font-size:18px;padding:14px 16px;text-align:right;border-top:3px solid rgba(0,0,0,.25)}
+.ia-cat-name{float:right}
+.ia-cat-money{float:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ia-table tr.ia-cat-meat td{background:#dc2626}
+.ia-table tr.ia-cat-sauces td{background:#ea580c}
+.ia-table tr.ia-cat-veg td{background:#16a34a}
+.ia-table tr.ia-cat-pack td{background:#2563eb}
+.ia-table tr.ia-cat-drinks td{background:#7c3aed}
+.ia-table tr.ia-cat-other td{background:#475569}
+html.dark .ia-table tr.ia-cat-meat td{background:#991b1b}
+html.dark .ia-table tr.ia-cat-sauces td{background:#9a3412}
+html.dark .ia-table tr.ia-cat-veg td{background:#14532d}
+html.dark .ia-table tr.ia-cat-pack td{background:#1e3a8a}
+html.dark .ia-table tr.ia-cat-drinks td{background:#4c1d95}
+html.theme-gold .ia-table tr.ia-category td{background:#2a2110;color:#f3d27a;border-top-color:#f3d27a}
+html.theme-contrast .ia-table tr.ia-category td{background:#000;color:#fff;border:2px solid #fff}
+@media print{.ia-table tr.ia-category td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
