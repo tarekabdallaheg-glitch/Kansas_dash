@@ -96,6 +96,11 @@
   function getPeriod(o) {
     var p = o && o.period;
     if (!p || !/^\d{4}-\d{2}$/.test(String(p.month))) return periodDefault();
+    /* الفترة تترحل مع الشهر التشغيلي: اختيار محفوظ لشهر تشغيلي سابق
+       (مثل ديسمبر 2026) لا يبقى معروضًا بعد دخول شهر جديد (يناير 2027).
+       الاختيار اليدوي داخل نفس الشهر التشغيلي يبقى كما هو. */
+    var anchored = /^\d{4}-\d{2}$/.test(String(p.forMonth || '')) ? p.forMonth : p.month;
+    if (anchored !== activeMonth) return periodDefault();
     var n = daysIn(p.month);
     return { month: p.month, endDay: Math.max(1, Math.min(Number(p.endDay) || n, n)) };
   }
@@ -185,7 +190,7 @@
     var e = Number(endDay);
     if (!/^\d{4}-\d{2}$/.test(String(month)) || !(e >= 1)) { notify('اختر شهرًا ويوم نهاية صحيحين.', 'error'); return false; }
     var n = daysIn(month);
-    o.period = { month: month, endDay: Math.min(e, n) };
+    o.period = { month: month, endDay: Math.min(e, n), forMonth: activeMonth };
     logAction(o, 'period', month.slice(0, 4), month + ' حتى ' + Math.min(e, n));
     if (!store(o)) return false;
     changed(); return true;
@@ -236,7 +241,12 @@
   function cellCls(x) { return !isNum(x) ? '' : (x > 0 ? 'sc-pos' : (x < 0 ? 'sc-neg' : '')); }
   function dateAr(s) { if (!s) return '—'; var p = s.split('-'); return Number(p[2]) + ' ' + (MONTHS_AR[Number(p[1]) - 1] || p[1]) + ' ' + p[0]; }
   function monthOptions(year, selected) {
-    return MONTHS_AR.map(function (m, i) { var v = year + '-' + pad2(i + 1); return '<option value="' + v + '"' + (v === selected ? ' selected' : '') + '>' + m + ' ' + year + '</option>'; }).join('');
+    /* شهور السنة التشغيلية والسنة اللي قبلها، عشان يناير 2027 يظهر
+       في القائمة بدل ما تقف عند شهور 2026. */
+    var years = [year - 1, year];
+    return years.map(function (y) {
+      return MONTHS_AR.map(function (m, i) { var v = y + '-' + pad2(i + 1); return '<option value="' + v + '"' + (v === selected ? ' selected' : '') + '>' + m + ' ' + y + '</option>'; }).join('');
+    }).join('');
   }
 
   /* ---------- نافذة المعاينة قبل الحفظ النهائي ---------- */
@@ -403,7 +413,7 @@
     var mi = $$('sc-p-month'), ei = $$('sc-p-end');
     if (!mi || !ei) return;
     var I = R.period;
-    if (document.activeElement !== mi) mi.innerHTML = monthOptions(I.cy, I.month);
+    if (document.activeElement !== mi) mi.innerHTML = monthOptions(Number(activeMonth.slice(0, 4)), I.month);
     if (document.activeElement !== ei) { ei.value = String(I.end || R.requestedEnd || 1); }
     ei.max = String(daysIn(I.month));
     $$('sc-p-info').innerHTML = periodBarHTML(R) + '<p class="sc-note">' + esc('الفترة المعتمدة هنا هي نفسها المستخدمة في خريطة الأداء العام.') + '</p>';
