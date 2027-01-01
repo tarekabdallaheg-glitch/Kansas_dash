@@ -1,0 +1,33 @@
+/* تحليل المخزون — التصميم 1: جدول احترافي بألوان ثيم البرنامج الحالي */
+#pn-analysis{background:var(--card)}
+#pn-analysis #an-cards{display:block}
+.ia-shell{background:var(--card);border:2px solid var(--border);border-radius:20px;padding:16px;box-shadow:var(--shadow-lg)}
+.ia-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.ia-title{font-size:21px;font-weight:900;color:var(--text)}
+.ia-badge{background:var(--gold2);color:var(--bg);border-radius:99px;padding:5px 16px;font-weight:900;font-size:13px}
+html.theme-dayblue .ia-badge{color:#fff}
+.ia-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.ia-kpi{background:var(--card2);border:1.5px solid var(--border);border-radius:14px;padding:8px 12px;text-align:center}
+.ia-kpi span{display:block;font-size:12px;font-weight:800;color:var(--muted)}
+.ia-kpi b{font-size:19px;font-weight:900;color:var(--gold2);font-variant-numeric:tabular-nums}
+.ia-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1.5px solid var(--border);border-radius:14px}
+table.ia-table{width:100%;min-width:1080px;border-collapse:collapse;font-size:15px;background:var(--card);color:var(--text)}
+.ia-table th{background:var(--accent);color:#fff;font-weight:900;font-size:14px;padding:12px 10px;text-align:center;border:1px solid var(--border);white-space:nowrap}
+html.theme-contrast .ia-table th{background:var(--gold2);color:#000}
+.ia-table td{padding:9px 10px;text-align:center;border:1px solid var(--border);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;background:var(--card)}
+.ia-table tbody tr.ia-row:nth-child(4n+1) td{background:var(--card2)}
+.ia-table td.ia-name{text-align:right;font-weight:900;color:var(--bad);min-width:150px}
+.ia-table td.ia-open{color:var(--text)}
+.ia-table .inp{min-width:92px;min-height:44px;padding:8px;text-align:center;font-size:16px;font-weight:900;background:var(--inp);color:var(--text);border:1.5px solid var(--border);border-radius:10px}
+.ia-table .inp:focus{border-color:var(--gold2);box-shadow:var(--ring);outline:none}
+.ia-table td.ia-diff-neg{background:#dc2626!important;color:#fff!important}
+.ia-table td.ia-diff-pos{background:#fde68a!important;color:#111827!important}
+.ia-table td.ia-diff-zero{background:#16a34a!important;color:#fff!important}
+.ia-table tfoot td{background:var(--accent);color:#fff;font-weight:900;border-color:var(--border)}
+html.theme-contrast .ia-table tfoot td{background:var(--gold2);color:#000}
+.ia-table tr.ia-detail td{background:var(--bg2);text-align:right;font-size:12.5px;font-weight:700;color:var(--muted);white-space:normal}
+.ia-detail .row{gap:14px}
+.ia-detail select.inp,.ia-detail input.inp{min-height:40px;font-size:13px;min-width:150px}
+.ia-target{color:var(--gold2);font-size:11px;border:1px solid var(--gold2);border-radius:99px;padding:1px 8px;margin-inline-start:6px}
+@media(max-width:640px){.ia-shell{padding:10px}.ia-title{font-size:18px}table.ia-table{font-size:14px}}
+@media print{.ia-shell{box-shadow:none;border-color:#999}.ia-table th,.ia-table tfoot td{background:#1e3a8a!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.ia-table td{background:#fff!important;color:#000!important}.ia-table td.ia-diff-neg{background:#dc2626!important;color:#fff!important}.ia-table td.ia-diff-pos{background:#fde68a!important;color:#000!important}.ia-table td.ia-diff-zero{background:#16a34a!important;color:#fff!important}.ia-detail{display:none}}
