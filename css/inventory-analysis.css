@@ -10,9 +10,9 @@ html.dark .ia-shell{background:#0b1220}
 .ia-kpi{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:12px 14px;text-align:center;min-width:0}
 .ia-kpi span{display:block;font-size:13px;line-height:1.5;font-weight:800;color:var(--muted);white-space:normal}
 .ia-kpi b{display:block;margin-top:4px;font-size:21px;line-height:1.4;font-weight:900;color:var(--gold2);font-variant-numeric:tabular-nums;white-space:nowrap}
-.ia-wrap{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;border:1.5px solid var(--border);border-radius:14px;max-width:100%}
+.ia-wrap{overflow-x:auto;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1.5px solid var(--border);border-radius:14px;max-width:100%;max-height:calc(100vh - 180px);max-height:calc(100dvh - 180px)}
 table.ia-table{width:100%;min-width:1320px;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:16px;line-height:1.5;background:var(--card);color:var(--text)}
-.ia-table th{background:#dc2626;color:#fff;font-weight:900;font-size:15px;line-height:1.45;padding:16px 12px;text-align:center;border-inline-end:1px solid rgba(255,255,255,.25);white-space:normal;overflow-wrap:anywhere;vertical-align:middle}
+.ia-table thead th{position:sticky;top:0;z-index:5;background:#dc2626;color:#fff;font-weight:900;font-size:15px;line-height:1.45;padding:16px 12px;text-align:center;border-inline-end:1px solid rgba(255,255,255,.25);white-space:normal;overflow-wrap:anywhere;vertical-align:middle;box-shadow:0 2px 0 rgba(0,0,0,.18)}
 .ia-table td{padding:15px 12px;text-align:center;border-top:1px solid var(--border);border-inline-end:1px solid var(--border);font-weight:800;font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere;vertical-align:middle;background:var(--card)}
 .ia-table tbody tr.ia-row:nth-child(4n+1) td{background:var(--card2)}
 .ia-table td.ia-name{text-align:right;font-weight:900;color:#dc2626;font-size:17px}
