@@ -18,7 +18,10 @@
     return { tin: tin, tout: tout };
   }
   function head() {
-    return '<thead><tr><th>الصنف</th><th>وحدة الشد</th><th>أول المدة</th><th>الوارد</th>' +
+    return '<colgroup><col style="width:210px"><col style="width:110px"><col style="width:125px">' +
+      '<col style="width:115px"><col style="width:125px"><col style="width:125px"><col style="width:145px">' +
+      '<col style="width:145px"><col style="width:135px"><col style="width:145px"></colgroup>' +
+      '<thead><tr><th>الصنف</th><th>وحدة الشد</th><th>أول المدة</th><th>الوارد</th>' +
       '<th>محول إليه</th><th>محول منه</th><th>آخر المدة</th><th>المباع</th><th>الفرق</th><th>توالف</th></tr></thead>';
   }
   function shell(title, kpis, table) {
@@ -45,7 +48,7 @@
         '<td data-t="open">' + fmt(g.open, 2) + '</td><td data-t="rec">' + fmt(g.rec, 2) + '</td>' +
         '<td data-t="tin">' + fmt(g.tin, 2) + '</td><td data-t="tout">' + fmt(g.tout, 2) + '</td>' +
         '<td data-t="close">' + (g.hasClose ? fmt(g.close, 2) : '—') + '</td><td data-t="sold">' + fmt(g.sold, 2) + '</td>' +
-        '<td data-t="diff">' + fmt(g.diff, 2) + '</td><td data-t="waste">' + fmt(g.waste, 2) + '</td></tr>';
+        '<td data-t="diff" class="' + (g.diff < 0 ? 'ia-diff-neg' : (g.diff > 0 ? 'ia-diff-pos' : 'ia-diff-zero')) + '">' + fmt(g.diff, 2) + '</td><td data-t="waste">' + fmt(g.waste, 2) + '</td></tr>';
     }).join('') + '</tfoot>';
   }
 
@@ -110,7 +113,7 @@
         '<td><input class="inp" type="number" min="0" step="any" id="as-' + esc(p.id) + '" data-nav="sold" data-ri="' + i + '" value="' + esc(s) + '" placeholder="0" oninput="liveAn()" aria-label="المباع ' + esc(p.name) + '"></td>' +
         '<td class="ia-diff" id="avc-' + esc(p.id) + '"><b id="av-' + esc(p.id) + '">-</b> <small id="avp-' + esc(p.id) + '"></small></td>' +
         '<td><input class="inp" type="number" min="0" step="any" id="aw-' + esc(p.id) + '" data-nav="waste" data-ri="' + i + '" value="' + esc(w) + '" placeholder="0" oninput="liveAn()" aria-label="توالف ' + esc(p.name) + '"></td></tr>' +
-        '<tr class="ia-detail" data-search="' + esc(searchKey(p)) + '"><td colspan="10"><div class="row">' +
+        '<tr class="ia-detail" data-search="' + esc(searchKey(p)) + '"><td colspan="10"><div class="ia-detail-items">' +
           '<span>النظري <b id="ath-' + esc(p.id) + '">-</b></span>' +
           '<span>صافي التحويلات <b id="at-' + esc(p.id) + '">-</b></span>' +
           '<span>القيمة بالفلوس <b id="avl-' + esc(p.id) + '">-</b></span>' +
