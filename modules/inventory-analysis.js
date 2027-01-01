@@ -25,6 +25,25 @@
       .replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
       .replace(/[×xX]/g, '*').replace(/\s+/g, '').toLowerCase();
   }
+  function flavorOf(p) {
+    var n = normName(p && p.name);
+    if (n.indexOf('حار') >= 0 || n.indexOf('سبايسي') >= 0 || n.indexOf('spicy') >= 0) return 'spicy';
+    if (n.indexOf('عادي') >= 0 || n.indexOf('normal') >= 0) return 'normal';
+    return null;
+  }
+  function flavorChip(p) {
+    var f = flavorOf(p);
+    if (f === 'spicy') return '<span class="ia-flavor ia-flavor-spicy">حار 🔥</span>';
+    if (f === 'normal') return '<span class="ia-flavor ia-flavor-normal">عادي</span>';
+    return '';
+  }
+  // الفرق بسهم وعلامة، مش باللون بس: ▼ عجز، ▲ زيادة، ✓ صفر
+  function diffMark(v) {
+    if (v === null || v === undefined) return '—';
+    if (v < 0) return '▼ ' + fmt(v, 2);
+    if (v > 0) return '▲ +' + fmt(v, 2);
+    return '✓ 0.00';
+  }
   function pairOf(p) {
     var n = normName(p && p.name);
     var flavor = (n.indexOf('حار') >= 0 || n.indexOf('سبايسي') >= 0 || n.indexOf('spicy') >= 0) ? 'spicy'
@@ -69,7 +88,7 @@
     if (!a.hasDiff) return '—<small>لسه ناقص جرد</small>';
     var status = a.diff < 0 ? 'عجز نهائي' : (a.diff > 0 ? 'زيادة نهائية' : 'مطابق');
     var money = a.hasMoney ? ((a.money > 0 ? '+' : '') + fmt(a.money, 2) + ' ج.م') : 'الفلوس غير محددة';
-    return fmt(a.diff, 2) + '<small>' + status + ' · ' + money + '</small>';
+    return diffMark(a.diff) + '<small>' + status + ' · ' + money + '</small>';
   }
   function pairRowHtml(g) {
     var a = pairAggregate(g);
@@ -108,15 +127,7 @@
       }
     });
   }
-  // شكل صف الإجمالي النهائي للزوج (كحلي زي إجماليات الجدول)
-  if (document.head && !document.getElementById('ia-pair-style')) {
-    var pairStyle = document.createElement('style');
-    pairStyle.id = 'ia-pair-style';
-    pairStyle.textContent = '.ia-table tr.ia-pair-total td{background:#1e3a8a;color:#fff;font-weight:900;font-size:17px;padding:17px 12px}' +
-      '.ia-table tr.ia-pair-total td[data-f="diff"] small{display:block;margin-top:2px;font-size:12px;line-height:1.4;font-weight:800}' +
-      '@media print{.ia-table tr.ia-pair-total td{background:#1e3a8a!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
-    document.head.appendChild(pairStyle);
-  }
+  // شكل صف الإجمالي النهائي في css/inventory-analysis.css بمتغيرات الثيم
 
   function transfersSplit(pid, from, to) {
     var tin = 0, tout = 0;
@@ -158,7 +169,7 @@
         '<td data-t="open">' + fmt(g.open, 2) + '</td><td data-t="rec">' + fmt(g.rec, 2) + '</td>' +
         '<td data-t="tin">' + fmt(g.tin, 2) + '</td><td data-t="tout">' + fmt(g.tout, 2) + '</td>' +
         '<td data-t="close">' + (g.hasClose ? fmt(g.close, 2) : '—') + '</td><td data-t="sold">' + fmt(g.sold, 2) + '</td>' +
-        '<td data-t="diff" class="' + (g.diff < 0 ? 'ia-diff-neg' : (g.diff > 0 ? 'ia-diff-pos' : 'ia-diff-zero')) + '">' + fmt(g.diff, 2) + '</td><td data-t="waste">' + fmt(g.waste, 2) + '</td></tr>';
+        '<td data-t="diff" class="' + (g.diff < 0 ? 'ia-diff-neg' : (g.diff > 0 ? 'ia-diff-pos' : 'ia-diff-zero')) + '">' + diffMark(g.diff) + '</td><td data-t="waste">' + fmt(g.waste, 2) + '</td></tr>';
     }).join('') + '</tfoot>';
   }
 
@@ -216,7 +227,7 @@
         close: c, sold: num(s), diff: diff, waste: waste, price: p.price });
       var tgt = isTargetProduct(p);
       return '<tr class="ia-row" data-search="' + esc(searchKey(p)) + '">' +
-        '<td class="ia-name">' + esc(p.name) + (tgt ? '<span class="ia-target">هدف +20%</span>' : '') + '</td>' +
+        '<td class="ia-name">' + esc(p.name) + flavorChip(p) + (tgt ? '<span class="ia-target">هدف +20%</span>' : '') + '</td>' +
         '<td>' + esc(p.unit) + '</td>' +
         '<td class="ia-open">' + (has ? fmt(open, 2) : 'لم يُدخل') + '</td>' +
         '<td id="ar-' + esc(p.id) + '">' + fmt(res.rec, 2) + '</td>' +
@@ -269,11 +280,11 @@
         close: x.closing, sold: x.sold, diff: o.vr, waste: x.waste, price: o.price });
       var cls = o.vr === null ? '' : (o.vr < 0 ? 'ia-diff-neg' : (o.vr > 0 ? 'ia-diff-pos' : 'ia-diff-zero'));
       return '<tr class="ia-row" data-search="' + esc(searchKey(p)) + '">' +
-        '<td class="ia-name">' + esc(p.name) + '</td><td>' + esc(p.unit) + '</td>' +
+        '<td class="ia-name">' + esc(p.name) + flavorChip(p) + '</td><td>' + esc(p.unit) + '</td>' +
         '<td>' + fmt(x.opening, 2) + '</td><td>' + fmt(c.rec, 2) + '</td>' +
         '<td>' + fmt(sp.tin, 2) + '</td><td>' + fmt(sp.tout, 2) + '</td>' +
         '<td>' + (x.closing === null ? '—' : fmt(x.closing, 2)) + '</td><td>' + fmt(x.sold, 2) + '</td>' +
-        '<td class="' + cls + '">' + (o.vr === null ? '—' : fmt(o.vr, 2)) + '</td><td>' + fmt(x.waste, 2) + '</td></tr>';
+        '<td class="' + cls + '">' + diffMark(o.vr) + '</td><td>' + fmt(x.waste, 2) + '</td></tr>';
     });
     var body = insertPairRows(bodyParts, pairItems);
     host.innerHTML = shell('تحليل المخزون', kpis, '<tbody>' + body + '</tbody>' + totalsFoot(rowsForTotals));
@@ -297,6 +308,8 @@
       var sp = transfersSplit(p.id, r.from, r.to);
       var waste = wasteValue(p.id);
       var diff = res.variance === null ? null : res.variance + waste;
+      var avEl = $('av-' + p.id);
+      if (avEl && diff !== null) avEl.textContent = diffMark(diff);
       var cell = $('avc-' + p.id);
       if (cell) {
         cell.classList.remove('ia-diff-neg', 'ia-diff-pos', 'ia-diff-zero');
@@ -343,5 +356,6 @@
   liveAn = liveTable;
   window.KansasInventoryAnalysis = { render: renderTable, summary: renderSummaryTable,
     _pairs: { pairOf: pairOf, pairGroups: pairGroups, pairAggregate: pairAggregate },
+    _ui: { flavorOf: flavorOf, flavorChip: flavorChip, diffMark: diffMark },
     _orig: { render: origRender, summary: origSummary, live: origLive } };
 })();
