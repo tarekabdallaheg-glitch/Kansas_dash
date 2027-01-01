@@ -1,37 +1,93 @@
-/* تحليل المخزون — التصميم 1 الداكن الاحترافي، متكيف مع ثيمات البرنامج */
+/* تحليل المخزون — اقتراحات كلود: أحمر الهوية في الرأس والشارة بس،
+   أسماء الأصناف بلون النص، الفرق بسهم وعلامة، رأس ثابت، ألوان من الثيم.
+   متغيرات دلالية لكل ثيم من الثيمات الخمسة. */
+#pn-analysis{
+  --ia-brand:#dc2626;--ia-brand-text:#ffffff;
+  --ia-total-bg:#1e3a8a;--ia-total-text:#ffffff;
+  --ia-neg-bg:#dc2626;--ia-neg-text:#ffffff;
+  --ia-pos-bg:#fde68a;--ia-pos-text:#92400e;
+  --ia-zero-bg:#16a34a;--ia-zero-text:#ffffff;
+  --ia-chip-normal-bg:var(--card2);--ia-chip-normal-text:var(--muted);
+  --ia-chip-spicy-bg:#ffedd5;--ia-chip-spicy-text:#9a3412;
+}
+html.dark #pn-analysis{
+  --ia-brand:#b91c1c;
+  --ia-total-bg:#16294d;--ia-total-text:#dce7ff;
+  --ia-neg-bg:#991b1b;--ia-neg-text:#fecaca;
+  --ia-pos-bg:#713f12;--ia-pos-text:#fde68a;
+  --ia-zero-bg:#14532d;--ia-zero-text:#bbf7d0;
+  --ia-chip-spicy-bg:#431407;--ia-chip-spicy-text:#fdba74;
+}
+html.theme-gold #pn-analysis{
+  --ia-brand:#991b1b;
+  --ia-total-bg:#2a2110;--ia-total-text:#f3d27a;
+  --ia-neg-bg:#7f1d1d;--ia-neg-text:#fecaca;
+  --ia-pos-bg:#713f12;--ia-pos-text:#fde68a;
+  --ia-zero-bg:#14532d;--ia-zero-text:#bbf7d0;
+  --ia-chip-spicy-bg:#431407;--ia-chip-spicy-text:#fdba74;
+}
+html.theme-dayblue #pn-analysis{
+  --ia-brand:#dc2626;
+  --ia-total-bg:#1d4ed8;--ia-total-text:#ffffff;
+  --ia-neg-bg:#dc2626;--ia-neg-text:#ffffff;
+  --ia-pos-bg:#fef3c7;--ia-pos-text:#92400e;
+  --ia-zero-bg:#15803d;--ia-zero-text:#ffffff;
+  --ia-chip-spicy-bg:#ffedd5;--ia-chip-spicy-text:#9a3412;
+}
+html.theme-contrast #pn-analysis{
+  --ia-brand:#ff4d4d;--ia-brand-text:#000000;
+  --ia-total-bg:#ffffff;--ia-total-text:#000000;
+  --ia-neg-bg:#000000;--ia-neg-text:#ff4d4d;
+  --ia-pos-bg:#000000;--ia-pos-text:#ffd60a;
+  --ia-zero-bg:#000000;--ia-zero-text:#00ff88;
+  --ia-chip-normal-bg:#000000;--ia-chip-normal-text:#ffffff;
+  --ia-chip-spicy-bg:#000000;--ia-chip-spicy-text:#ffd60a;
+}
 #pn-analysis{background:var(--bg2)}
 #pn-analysis #an-cards{display:block;min-width:0}
 .ia-shell{background:var(--bg2);border:2px solid var(--border);border-radius:22px;padding:20px;box-shadow:var(--shadow-lg);min-width:0}
 html.dark .ia-shell{background:#0b1220}
+html.theme-gold .ia-shell{background:#0a0a0a}
+html.theme-contrast .ia-shell{background:#000000;border-color:#ffffff}
 .ia-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 .ia-title{font-size:24px;line-height:1.4;font-weight:900;color:var(--text)}
-.ia-badge{background:#dc2626;color:#fff;border-radius:99px;padding:7px 20px;font-weight:900;font-size:14px;line-height:1.4;white-space:nowrap}
+.ia-badge{background:var(--ia-brand);color:var(--ia-brand-text);border-radius:99px;padding:7px 20px;font-weight:900;font-size:14px;line-height:1.4;white-space:nowrap}
 .ia-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
 .ia-kpi{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:12px 14px;text-align:center;min-width:0}
 .ia-kpi span{display:block;font-size:13px;line-height:1.5;font-weight:800;color:var(--muted);white-space:normal}
 .ia-kpi b{display:block;margin-top:4px;font-size:21px;line-height:1.4;font-weight:900;color:var(--gold2);font-variant-numeric:tabular-nums;white-space:nowrap}
-.ia-wrap{overflow-x:auto;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1.5px solid var(--border);border-radius:14px;max-width:100%;max-height:calc(100vh - 180px);max-height:calc(100dvh - 180px)}
+/* حاوية سكرول مقيدة الارتفاع: التمرير جواها فالرأس الثابت يشتغل */
+.ia-wrap{position:relative;overflow:auto;-webkit-overflow-scrolling:touch;border:1.5px solid var(--border);border-radius:14px;max-width:100%;max-height:70vh;max-height:70dvh}
 table.ia-table{width:100%;min-width:1320px;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:16px;line-height:1.5;background:var(--card);color:var(--text)}
-.ia-table thead th{position:sticky;top:0;z-index:5;background:#dc2626;color:#fff;font-weight:900;font-size:15px;line-height:1.45;padding:16px 12px;text-align:center;border-inline-end:1px solid rgba(255,255,255,.25);white-space:normal;overflow-wrap:anywhere;vertical-align:middle;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.ia-table thead th{position:sticky;top:0;z-index:5;background:var(--ia-brand);color:var(--ia-brand-text);font-weight:900;font-size:15px;line-height:1.45;padding:16px 12px;text-align:center;border-inline-end:1px solid rgba(255,255,255,.25);white-space:normal;overflow-wrap:anywhere;vertical-align:middle;box-shadow:0 2px 0 rgba(0,0,0,.18)}
 .ia-table td{padding:15px 12px;text-align:center;border-top:1px solid var(--border);border-inline-end:1px solid var(--border);font-weight:800;font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere;vertical-align:middle;background:var(--card)}
 .ia-table tbody tr.ia-row:nth-child(4n+1) td{background:var(--card2)}
-.ia-table td.ia-name{text-align:right;font-weight:900;color:#dc2626;font-size:17px}
-html.dark .ia-table td.ia-name{color:#f87171}
+/* أسماء الأصناف بلون النص الأساسي، والتمييز بشارة عادي/حار */
+.ia-table td.ia-name{text-align:right;font-weight:900;color:var(--text);font-size:17px}
+.ia-flavor{display:inline-block;border-radius:99px;padding:2px 10px;margin-inline-start:8px;font-size:12px;line-height:1.5;font-weight:900;white-space:nowrap;vertical-align:middle}
+.ia-flavor-normal{background:var(--ia-chip-normal-bg);color:var(--ia-chip-normal-text);border:1px solid var(--border)}
+.ia-flavor-spicy{background:var(--ia-chip-spicy-bg);color:var(--ia-chip-spicy-text);border:1px solid currentColor}
 .ia-table .inp{width:100%;min-width:0;min-height:50px;padding:10px;text-align:center;font-size:17px;line-height:1.4;font-weight:900;background:var(--inp);color:var(--text);border:1.5px solid var(--border);border-radius:10px;box-sizing:border-box}
 .ia-table .inp:focus{border-color:var(--gold2);box-shadow:var(--ring);outline:none}
 .ia-table td.ia-diff b{display:block;font-size:18px;line-height:1.4}
 .ia-table td.ia-diff small{display:block;margin-top:2px;font-size:12px;line-height:1.4;font-weight:800}
-.ia-table td.ia-diff-neg{background:#dc2626!important;color:#fff!important}
-.ia-table td.ia-diff-pos{background:#fde68a!important;color:#111827!important}
-.ia-table td.ia-diff-zero{background:#16a34a!important;color:#fff!important}
-.ia-table tfoot td{background:#1e3a8a;color:#fff;font-weight:900;font-size:17px;padding:17px 12px}
-.ia-table tfoot td.ia-diff-neg{background:#dc2626!important}
-.ia-table tfoot td.ia-diff-pos{background:#fde68a!important;color:#111827!important}
-.ia-table tfoot td.ia-diff-zero{background:#16a34a!important}
+.ia-table td.ia-diff-neg{background:var(--ia-neg-bg)!important;color:var(--ia-neg-text)!important}
+.ia-table td.ia-diff-pos{background:var(--ia-pos-bg)!important;color:var(--ia-pos-text)!important}
+.ia-table td.ia-diff-zero{background:var(--ia-zero-bg)!important;color:var(--ia-zero-text)!important}
+html.theme-contrast .ia-table td.ia-diff-neg,html.theme-contrast .ia-table td.ia-diff-pos,html.theme-contrast .ia-table td.ia-diff-zero{border:2px solid currentColor}
+/* إجمالي الزوج والإجماليات كحلي من متغيرات الثيم */
+.ia-table tr.ia-pair-total td{background:var(--ia-total-bg);color:var(--ia-total-text);font-weight:900;font-size:17px;padding:17px 12px;border-top:3px double var(--ia-total-text)}
+.ia-table tr.ia-pair-total td[data-f="name"]{text-align:right}
+.ia-table tr.ia-pair-total td[data-f="diff"]{font-size:19px}
+.ia-table tr.ia-pair-total td[data-f="diff"] small{display:block;margin-top:2px;font-size:12px;line-height:1.4;font-weight:800}
+.ia-table tfoot td{background:var(--ia-total-bg);color:var(--ia-total-text);font-weight:900;font-size:17px;padding:17px 12px}
+.ia-table tfoot td.ia-diff-neg{background:var(--ia-neg-bg)!important;color:var(--ia-neg-text)!important}
+.ia-table tfoot td.ia-diff-pos{background:var(--ia-pos-bg)!important;color:var(--ia-pos-text)!important}
+.ia-table tfoot td.ia-diff-zero{background:var(--ia-zero-bg)!important;color:var(--ia-zero-text)!important}
 .ia-table tr.ia-detail td{background:var(--bg2);text-align:right;font-size:14px;line-height:1.6;font-weight:700;color:var(--muted);padding:14px 16px}
 .ia-detail-items{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
 .ia-detail-items>span,.ia-detail-items>label{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .ia-detail select.inp,.ia-detail input.inp{width:auto;min-width:170px;min-height:46px;font-size:14px}
 .ia-target{display:inline-block;color:var(--gold2);font-size:12px;line-height:1.4;border:1px solid var(--gold2);border-radius:99px;padding:2px 9px;margin-inline-start:8px;white-space:nowrap}
-@media(max-width:640px){.ia-shell{padding:12px}.ia-title{font-size:20px}table.ia-table{min-width:1240px;font-size:15px}}
-@media print{.ia-shell{box-shadow:none;border-color:#999}.ia-table th{background:#dc2626!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.ia-table tfoot td{background:#1e3a8a!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.ia-table td{background:#fff!important;color:#000!important}.ia-table td.ia-diff-neg{background:#dc2626!important;color:#fff!important}.ia-table td.ia-diff-pos{background:#fde68a!important;color:#000!important}.ia-table td.ia-diff-zero{background:#16a34a!important;color:#fff!important}.ia-detail{display:none}}
+@media(max-width:640px){.ia-shell{padding:12px}.ia-title{font-size:20px}table.ia-table{min-width:1240px;font-size:15px}.ia-wrap{max-height:65dvh}}
+@media print{.ia-wrap{max-height:none;overflow:visible}.ia-shell{box-shadow:none;border-color:#999}.ia-table th{background:#dc2626!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.ia-table tfoot td,.ia-table tr.ia-pair-total td{background:#1e3a8a!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.ia-table td{background:#fff!important;color:#000!important}.ia-table td.ia-diff-neg{background:#dc2626!important;color:#fff!important}.ia-table td.ia-diff-pos{background:#fde68a!important;color:#000!important}.ia-table td.ia-diff-zero{background:#16a34a!important;color:#fff!important}.ia-detail{display:none}}
